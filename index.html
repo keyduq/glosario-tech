@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glosario Tech — Producto & Desarrollo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #F7F6F2;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: #1a1a1a;
+    padding: 2.5rem 2rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+
+  header p {
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 1.25rem;
+  }
+
+  #search {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #2e2e2e;
+    color: #fff;
+    outline: none;
+  }
+
+  #search::placeholder { color: #666; }
+  #search:focus { background: #3a3a3a; }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    background: #2e2e2e;
+    color: #888;
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .filter-btn:hover { background: #3a3a3a; color: #ccc; }
+  .filter-btn.active { background: #fff; color: #1a1a1a; }
+
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #999;
+    margin: 2rem 0 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e0ddd5;
+  }
+
+  .term-card {
+    background: #fff;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    border: 1px solid #e8e5de;
+    transition: border-color 0.15s;
+  }
+
+  .term-card:hover { border-color: #ccc; }
+  .term-card.open { border-color: #1a1a1a; }
+
+  .term-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .term-acronym {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a1a1a;
+    min-width: 100px;
+    flex-shrink: 0;
+  }
+
+  .term-full {
+    font-size: 13px;
+    color: #777;
+    flex: 1;
+  }
+
+  .term-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .badge-producto { background: #E8F0FE; color: #1a56db; }
+  .badge-desarrollo { background: #DCFCE7; color: #166534; }
+  .badge-qa { background: #FEF3C7; color: #92400e; }
+  .badge-general { background: #F1F5F9; color: #475569; }
+
+  .chevron {
+    font-size: 10px;
+    color: #aaa;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .term-card.open .chevron { transform: rotate(180deg); color: #555; }
+
+  .term-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid #f0ede6;
+    margin-top: 0;
+  }
+  .term-card.open .term-body { display: block; }
+
+  .term-def {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #333;
+    margin: 12px 0 10px;
+  }
+
+  .term-ex {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.55;
+    background: #F7F6F2;
+    border-left: 3px solid #ddd;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 12px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #aaa;
+    font-size: 14px;
+  }
+
+  .count-badge {
+    display: inline-block;
+    background: #eee;
+    color: #666;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Glosario Tech</h1>
+  <p>Producto · Desarrollo · QA · General</p>
+  <input id="search" type="text" placeholder="Buscar término... (ej: sprint, hotfix, QA)" oninput="render()" />
+  <div class="filters">
+    <button class="filter-btn active" data-cat="todos" onclick="setFilter('todos')">Todos</button>
+    <button class="filter-btn" data-cat="Producto" onclick="setFilter('Producto')">Producto</button>
+    <button class="filter-btn" data-cat="Desarrollo" onclick="setFilter('Desarrollo')">Desarrollo</button>
+    <button class="filter-btn" data-cat="QA" onclick="setFilter('QA')">QA</button>
+    <button class="filter-btn" data-cat="General" onclick="setFilter('General')">General</button>
+  </div>
+</header>
+
+<div class="main" id="body"></div>
+
+<script>
+const terms = [
+  { a:"HU", f:"Historia de Usuario", cat:"Producto", def:"La descripción de una funcionalidad escrita desde la perspectiva del usuario. Responde: ¿quién la necesita, qué quiere hacer y para qué?", ex:"Ejemplo: 'Como conductor, quiero recibir notificación cuando me asignen un viaje, para aceptarlo a tiempo.'" },
+  { a:"Sprint", f:"Ciclo de trabajo corto", cat:"Producto", def:"Período fijo (1–2 semanas) en que el equipo trabaja para completar tareas definidas. Al final se entrega algo funcional.", ex:"Ejemplo: 'Este sprint terminamos el flujo de login para conductores.'" },
+  { a:"Backlog", f:"Lista de pendientes priorizada", cat:"Producto", def:"Lista de todo lo que el equipo quiere construir o mejorar, ordenada por prioridad. Las tareas van entrando a los sprints desde aquí.", ex:"Ejemplo: 'La mejora del mapa está en el backlog, probablemente la tomamos el próximo mes.'" },
+  { a:"Roadmap", f:"Hoja de ruta del producto", cat:"Producto", def:"Plan visual de qué se va a construir y en qué orden a lo largo del tiempo. Ayuda a todos a ver hacia dónde va el producto.", ex:"Ejemplo: 'En el roadmap del Q2 está el módulo de pagos y la app para iOS.'" },
+  { a:"MVP", f:"Minimum Viable Product", cat:"Producto", def:"Versión más básica y funcional de un producto que se lanza para validar si la idea funciona. No es perfecta, pero sirve para aprender rápido.", ex:"Ejemplo: 'El MVP del flujo de referidos ya está listo, lo lanzamos con funciones básicas para ver cómo responde el usuario.'" },
+  { a:"PM", f:"Product Manager", cat:"Producto", def:"La persona responsable de definir qué se construye, por qué y en qué orden. Conecta los objetivos del negocio con lo que hace el equipo técnico.", ex:"Ejemplo: 'El PM prioriza las HUs junto con el equipo de desarrollo cada sprint.'" },
+  { a:"PO", f:"Product Owner", cat:"Producto", def:"Parecido al PM pero más enfocado en el día a día: define y aprueba las HUs, y decide qué entra en cada sprint.", ex:"Ejemplo: 'El PO tiene que validar que la HU esté bien escrita antes de que desarrollo la tome.'" },
+  { a:"Épica", f:"Epic — agrupador de HUs", cat:"Producto", def:"Una funcionalidad grande que se divide en varias HUs. Agrupa historias de usuario relacionadas bajo un mismo objetivo mayor.", ex:"Ejemplo: 'La épica Programa de Referidos tiene 6 historias de usuario distintas.'" },
+  { a:"Criterios de aceptación", f:"Acceptance Criteria", cat:"Producto", def:"Las condiciones que debe cumplir una funcionalidad para considerarse terminada. Son el contrato entre producto y desarrollo.", ex:"Ejemplo: 'La HU está aceptada cuando el conductor recibe la notificación en menos de 3 segundos.'" },
+  { a:"QA", f:"Quality Assurance", cat:"QA", def:"El proceso de revisar y probar que lo que se desarrolló funciona bien, sin errores, y cumple lo pedido. QA busca los bugs antes de que el usuario los encuentre.", ex:"Ejemplo: 'QA revisó el flujo de pagos y encontró que el botón de confirmar no respondía en Android.'" },
+  { a:"Bug", f:"Error en el sistema", cat:"QA", def:"Un fallo o comportamiento inesperado en el software. Algo que no funciona como debería.", ex:"Ejemplo: 'Hay un bug donde la app se cierra sola cuando el conductor intenta ver su historial.'" },
+  { a:"Regresión", f:"Regression Testing", cat:"QA", def:"Pruebas para verificar que un cambio nuevo no rompió algo que ya funcionaba antes.", ex:"Ejemplo: 'Después del hotfix, QA hizo pruebas de regresión para confirmar que el login seguía funcionando.'" },
+  { a:"UAT", f:"User Acceptance Testing", cat:"QA", def:"Pruebas que hace el usuario final (o quien lo representa) para validar que la funcionalidad cumple sus expectativas antes del lanzamiento.", ex:"Ejemplo: 'Antes del lanzamiento, hicimos UAT con conductores reales para confirmar que el flujo era claro.'" },
+  { a:"Test Case", f:"Caso de prueba", cat:"QA", def:"Escenario específico que QA ejecuta para verificar que algo funciona. Describe paso a paso qué hacer y cuál es el resultado esperado.", ex:"Ejemplo: abrir app → ir a viajes → seleccionar viaje pasado → verificar monto correcto." },
+  { a:"Hotfix", f:"Corrección urgente en vivo", cat:"Desarrollo", def:"Arreglo que se sube directamente a producción de forma urgente para corregir un bug crítico. Se salta el proceso normal porque no puede esperar.", ex:"Ejemplo: 'Los conductores no podían aceptar viajes, así que se desplegó un hotfix de emergencia.'" },
+  { a:"Deploy", f:"Despliegue / publicación", cat:"Desarrollo", def:"El proceso de subir o publicar una versión nueva del software para que los usuarios la puedan usar. Como 'publicar' una actualización.", ex:"Ejemplo: 'El deploy de la nueva versión está programado para el martes a las 10pm.'" },
+  { a:"Staging", f:"Ambiente de pruebas previo", cat:"Desarrollo", def:"Entorno idéntico al real (producción) pero donde nadie del público puede acceder. Se usa para probar cambios antes de publicarlos.", ex:"Ejemplo: 'QA revisa en staging antes de que desarrollo haga el deploy a producción.'" },
+  { a:"Producción", f:"El entorno real (live)", cat:"Desarrollo", def:"Donde vive la versión real de la app que usan todos los usuarios. Cuando algo está 'en producción' es lo que la gente usa ahora mismo.", ex:"Ejemplo: 'No toques eso, está en producción y puede afectar a miles de conductores.'" },
+  { a:"API", f:"Application Programming Interface", cat:"Desarrollo", def:"Un puente que permite que dos sistemas se hablen e intercambien datos. Cuando la app muestra el mapa, está usando una API de Google Maps.", ex:"Ejemplo: 'La API de pagos falló, por eso los conductores no podían cobrar sus viajes.'" },
+  { a:"Frontend", f:"Lo que el usuario ve y toca", cat:"Desarrollo", def:"Todo lo visual e interactivo de una app: botones, pantallas, formularios, animaciones. Lo que el conductor o usuario ve directamente.", ex:"Ejemplo: 'El bug visual del mapa es un problema de frontend.'" },
+  { a:"Backend", f:"Lo que pasa por detrás", cat:"Desarrollo", def:"La lógica, servidores y base de datos que hacen funcionar la app sin que el usuario lo vea. Donde se calculan precios, se guardan datos, etc.", ex:"Ejemplo: 'El cálculo del precio del viaje lo procesa el backend.'" },
+  { a:"PR / MR", f:"Pull Request / Merge Request", cat:"Desarrollo", def:"Solicitud formal para que el código de un desarrollador sea revisado y aprobado antes de integrarse al producto. El control de calidad del código.", ex:"Ejemplo: 'El dev abrió un PR para que el tech lead revise los cambios antes del deploy.'" },
+  { a:"KPI", f:"Indicador clave de rendimiento", cat:"General", def:"Métrica que el equipo usa para medir si está logrando sus objetivos. Si se puede medir, probablemente tiene un KPI.", ex:"Ejemplo: 'El KPI de retención de conductores es completar 15 viajes en la primera semana.'" },
+  { a:"OKR", f:"Objective & Key Results", cat:"General", def:"Sistema para definir metas (objetivo) y cómo saber si se lograron (resultados clave). Marco que muchas empresas usan para alinearse en lo que importa.", ex:"Ejemplo: 'Nuestro OKR del Q2: aumentar conductores activos 20%, medido por viajes completados y retención.'" },
+  { a:"Iteración", f:"Ciclo de mejora continua", cat:"General", def:"Hacer una versión, probarla, aprender y mejorarla. El equipo no construye todo perfecto de una vez, sino en pequeñas mejoras continuas.", ex:"Ejemplo: 'El flujo de onboarding está en su segunda iteración, ya incorporamos el feedback de QA.'" },
+  { a:"Scope", f:"Alcance del proyecto", cat:"General", def:"Los límites de lo que incluye (y no incluye) un proyecto o funcionalidad. Definir bien el scope evita malentendidos entre equipos.", ex:"Ejemplo: 'Eso no está en el scope del sprint, lo revisamos el próximo mes.'" },
+  { a:"Ticket", f:"Tarea registrada en el sistema", cat:"General", def:"La unidad básica de trabajo en herramientas como Jira o Notion. Puede ser una HU, un bug, una tarea técnica, etc.", ex:"Ejemplo: 'Crea un ticket para ese bug y se lo asignamos al desarrollador.'" },
+  { a:"Feature Flag", f:"Interruptor de funcionalidad", cat:"General", def:"Opción que permite activar o desactivar una funcionalidad sin hacer un nuevo deploy. Muy útil para lanzar cosas gradualmente.", ex:"Ejemplo: 'La nueva pantalla ya está en producción pero con el feature flag apagado, solo la vemos internamente.'" },
+  { a:"Kanban", f:"Tablero de flujo de trabajo", cat:"General", def:"Método visual para gestionar tareas en columnas: 'por hacer', 'en progreso', 'listo'. Permite ver el estado del trabajo de un vistazo.", ex:"Ejemplo: 'Revisa el tablero Kanban para ver qué tickets están bloqueados esta semana.'" },
+  { a:"Standup", f:"Reunión diaria rápida (15 min)", cat:"General", def:"Reunión corta donde el equipo comparte: qué hicieron ayer, qué harán hoy, y si algo los bloquea. Siempre máximo 15 minutos.", ex:"Ejemplo: 'En el standup de hoy el dev mencionó que el deploy está bloqueado por un conflicto en el código.'" },
+];
+
+let activeFilter = "todos";
+
+function setFilter(cat) {
+  activeFilter = cat;
+  document.querySelectorAll(".filter-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.cat === cat);
+  });
+  render();
+}
+
+function badgeClass(cat) {
+  return { Producto:"badge-producto", Desarrollo:"badge-desarrollo", QA:"badge-qa", General:"badge-general" }[cat] || "badge-general";
+}
+
+function render() {
+  const q = document.getElementById("search").value.toLowerCase().trim();
+  const filtered = terms.filter(t => {
+    const matchCat = activeFilter === "todos" || t.cat === activeFilter;
+    const matchQ = !q || t.a.toLowerCase().includes(q) || t.f.toLowerCase().includes(q) || t.def.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  const body = document.getElementById("body");
+
+  if (!filtered.length) {
+    body.innerHTML = '<div class="empty">No se encontraron términos. Intenta con otra búsqueda.</div>';
+    return;
+  }
+
+  const cats = [...new Set(filtered.map(t => t.cat))];
+  body.innerHTML = cats.map(cat => {
+    const group = filtered.filter(t => t.cat === cat);
+    return `
+      <div class="section-title">${cat} <span class="count-badge">${group.length}</span></div>
+      ${group.map((t, i) => {
+        const id = `${cat}-${i}`;
+        return `
+        <div class="term-card" id="${id}">
+          <div class="term-header" onclick="toggle('${id}')">
+            <span class="term-acronym">${t.a}</span>
+            <span class="term-full">${t.f}</span>
+            <span class="term-badge ${badgeClass(t.cat)}">${t.cat}</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="term-body">
+            <p class="term-def">${t.def}</p>
+            <div class="term-ex">${t.ex}</div>
+          </div>
+        </div>`;
+      }).join("")}`;
+  }).join("");
+}
+
+function toggle(id) {
+  document.getElementById(id).classList.toggle("open");
+}
+
+render();
+</script>
+</body>
+</html>
